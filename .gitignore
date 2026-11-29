@@ -1,0 +1,16 @@
+# Arquivos de execução e cache do Python
+__pycache__/
+*.py[cod]
+
+# Ambientes virtuais
+venv/
+env/
+.env
+
+# Banco de dados e relatórios gerados (dados locais não sobem para o GitHub)
+data/concessionaria.db
+data/relatorios/*.csv
+*.db
+
+# Configurações do VS Code
+.vscode/
