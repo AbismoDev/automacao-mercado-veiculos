@@ -2,17 +2,18 @@ import requests
 import os
 from bs4 import BeautifulSoup
 
-def salva_html_local (res):
-    pasta_destino = "data/relatorios"
+def salva_html_local (res, nome_arquivo):
+    pasta_destino = os.path.join("data", "cache")
     os.makedirs(pasta_destino, exist_ok=True)
 
-    local_salvamento = f"{pasta_destino}/dados_offline.html"
+    local_salvamento = os.path.join(pasta_destino, nome_arquivo)
 
     with open(local_salvamento, mode="w", newline="", encoding="utf-8") as arquivo:
         arquivo.write(res)
 
-def ler_html_local (nome_html):
-    arquivo_destino = f"data/relatorios/{nome_html}"
+def ler_html_local (nome_arquivo):
+    pasta_destino = os.path.join("data", "cache")
+    arquivo_destino = os.path.join(pasta_destino, nome_arquivo)
     conteudo = None
 
     with open(arquivo_destino, mode="r", newline="", encoding="utf-8") as arquivo:
@@ -61,17 +62,18 @@ def requisitar_pagina (url):
 
 def obter_conteudo_html ():
     conteudo_html = requisitar_pagina("https://lista.mercadolivre.com.br/veiculos-em-minas-gerais/")
+    nome_arquivo = "dados_offline.html"
 
     if conteudo_html is None:
         print("[!] Falha na coleta web online. Carregando dados da base local de contingência...")
-        conteudo_html = ler_html_local("dados_offline.html")
+        conteudo_html = ler_html_local(nome_arquivo)
 
     soup = BeautifulSoup(conteudo_html, "html.parser")
     cards = soup.find_all("div", class_="poly-card__content")
 
     if not cards:
         print("[!] Bloqueio detectado ou sem anúncios. Ativando cache de contingência...")
-        conteudo_html = ler_html_local("dados_offline.html")
+        conteudo_html = ler_html_local(nome_arquivo)
         soup = BeautifulSoup(conteudo_html, "html.parser")
         cards = soup.find_all("div", class_="poly-card__content")
 
@@ -95,6 +97,6 @@ def obter_conteudo_html ():
             continue
 
     if len(veiculos_validados) > 0:
-        salva_html_local(conteudo_html)
+        salva_html_local(conteudo_html, nome_arquivo)
 
     return veiculos_validados

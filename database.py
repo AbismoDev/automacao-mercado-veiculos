@@ -2,10 +2,11 @@ import os
 import sqlite3
 
 def obter_conexao ():
+    caminho_banco = os.path.join("data", "concessionaria.db")
     pasta_dados = "data"
     os.makedirs(pasta_dados, exist_ok=True)
 
-    return sqlite3.connect("data/concessionaria.db")
+    return sqlite3.connect(caminho_banco)
 
 def iniciar_banco ():
     conexao = obter_conexao()
