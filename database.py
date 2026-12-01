@@ -9,44 +9,64 @@ def obter_conexao ():
     return sqlite3.connect(caminho_banco)
 
 def iniciar_banco ():
-    conexao = obter_conexao()
-    cursor = conexao.cursor()
-    cursor.execute('DROP TABLE IF EXISTS veiculos_seminovos')
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS veiculos_seminovos(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            modelo TEXT NOT NULL,
-            preco REAL NOT NULL,
-            km INTEGER NOT NULL
-        )    
-    """)
-
-    conexao.close()
+    try:
+        conexao = obter_conexao()
+        cursor = conexao.cursor()
+        cursor.execute('DROP TABLE IF EXISTS veiculos_seminovos')
+    
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS veiculos_seminovos(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                modelo TEXT NOT NULL,
+                preco REAL NOT NULL,
+                km INTEGER NOT NULL
+            )    
+        """)
+    
+        conexao.close()
+        return True
+    except sqlite3.Error as e:
+        print(f"[!] Erro ao inicializar SQLite: {e}")
+        return False
 
 def salvar_veiculos (lista_veiculos):
-    conexao = obter_conexao()
-    cursor = conexao.cursor()
+    conexao = None
+    try:
+        conexao = obter_conexao()
+        cursor = conexao.cursor()
+    
+        cursor.executemany("INSERT INTO veiculos_seminovos(modelo, preco, km) VALUES (?, ?, ?)", lista_veiculos)
+        conexao.commit()
+        return True
+    except sqlite3.Error as e:
+        print(f"[!] Erro ao salvar lote no banco: {e}")
+        if conexao:
+            conexao.rollback()
+    finally:
+        if conexao:
+            conexao.close()
 
-    # Aqui vamos fazer o salvamento da lista
-    cursor.executemany("INSERT INTO veiculos_seminovos(modelo, preco, km) VALUES (?, ?, ?)", lista_veiculos)
-    conexao.commit()
-    conexao.close()
 
-
-def filtrar_oportunidades (km_maximo=40000, ordem="ASC"):
+def filtrar_oportunidades (km_maximo, ordem="ASC"):
     conexao = obter_conexao()
     cursor = conexao.cursor()
     direcao = "DESC" if ordem.upper() == "DESC" else "ASC"
 
-    query = f"""
-            SELECT modelo, preco, km
-            FROM veiculos_seminovos
-            WHERE km <= ?
-            ORDER BY preco {direcao}
-        """   
-
-    cursor.execute(query, (km_maximo,))
+    if km_maximo is not None:
+        query = f"""
+                SELECT modelo, preco, km
+                FROM veiculos_seminovos
+                WHERE km <= ?
+                ORDER BY preco {direcao}
+            """   
+        cursor.execute(query, (km_maximo,))
+    else:
+        query = f"""
+                SELECT modelo, preco, km
+                FROM veiculos_seminovos
+                ORDER BY preco {direcao}
+            """   
+        cursor.execute(query)
 
     oportunidades = cursor.fetchall()    
     conexao.close()

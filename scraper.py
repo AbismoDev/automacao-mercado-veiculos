@@ -59,7 +59,6 @@ def requisitar_pagina (url):
         print(f"[!] Falha inesperada na requisição: {erro_geral}")
         return None
 
-
 def obter_conteudo_html ():
     conteudo_html = requisitar_pagina("https://lista.mercadolivre.com.br/veiculos-em-minas-gerais/")
     nome_arquivo = "dados_offline.html"
